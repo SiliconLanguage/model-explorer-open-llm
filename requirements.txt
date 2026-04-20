@@ -1,0 +1,53 @@
+# Core inference engine
+vllm>=0.4.2
+
+# Deep-learning framework
+torch>=2.3.0
+torchvision>=0.18.0
+
+# Model loading and tokenisation
+transformers>=4.41.0
+tokenizers>=0.19.0
+accelerate>=0.30.0
+datasets>=2.19.0
+sentencepiece>=0.2.0
+protobuf>=4.25.0
+
+# Custom CUDA / Triton kernels
+triton>=2.3.0
+
+# AWS Neuron SDK (Trainium / Inferentia2)
+# Install via the Neuron repository; pinned here for reference.
+neuronx-cc>=2.14.0
+torch-neuronx>=2.1.0
+transformers-neuronx>=0.11.0
+
+# Quantisation helpers
+bitsandbytes>=0.43.1
+auto-gptq>=0.7.1
+optimum>=1.19.0
+
+# Serving / API
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+httpx>=0.27.0
+
+# Benchmarking & metrics
+numpy>=1.26.0
+pandas>=2.2.0
+matplotlib>=3.8.0
+tqdm>=4.66.0
+psutil>=5.9.0
+py3nvml>=0.2.7
+
+# Configuration
+pyyaml>=6.0.1
+python-dotenv>=1.0.1
+omegaconf>=2.3.0
+
+# AWS SDK
+boto3>=1.34.0
+
+# Observability
+prometheus-client>=0.20.0
+opentelemetry-sdk>=1.24.0

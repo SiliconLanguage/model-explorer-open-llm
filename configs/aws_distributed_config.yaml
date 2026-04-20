@@ -1,0 +1,108 @@
+# ---------------------------------------------------------------------------
+# AWS Distributed vLLM configuration
+# Target hardware: AWS TRN1 (Trainium) or INF2 (Inferentia2) cluster
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Cluster topology
+# ---------------------------------------------------------------------------
+cluster:
+  provider: "aws"
+  instance_type: "trn1.32xlarge"   # trn1.32xlarge | inf2.48xlarge
+  num_nodes: 2
+  # Neuron cores per node: trn1.32xlarge → 32 NeuronCores-v2
+  neuron_cores_per_node: 32
+  placement_group_strategy: "cluster"   # "cluster" for lowest latency
+
+# ---------------------------------------------------------------------------
+# Model selection
+# ---------------------------------------------------------------------------
+model:
+  name: "meta-llama/Llama-3.3-70B-Instruct"
+  revision: "main"
+  trust_remote_code: false
+  tokenizer: null
+
+# ---------------------------------------------------------------------------
+# Quantisation
+# ---------------------------------------------------------------------------
+quantization:
+  method: "fp8"
+  load_format: "safetensors"
+
+# ---------------------------------------------------------------------------
+# KV-cache
+# ---------------------------------------------------------------------------
+kv_cache:
+  dtype: "fp8"
+
+# ---------------------------------------------------------------------------
+# vLLM / Neuron engine parameters
+# ---------------------------------------------------------------------------
+engine:
+  max_model_len: 8192
+  # Distribute across all Neuron cores in the cluster.
+  # tensor_parallel_size = neuron_cores_per_node × num_nodes
+  tensor_parallel_size: 64
+  pipeline_parallel_size: 1
+  gpu_memory_utilization: 0.95
+  max_num_seqs: 256
+  max_num_batched_tokens: 16384
+  block_size: 32
+  swap_space: 0              # Neuron does not support CPU swap
+  enforce_eager: true        # CUDA graphs not available on Neuron
+  disable_log_stats: false
+  # Backend: "neuron" uses AWS Neuron SDK via transformers-neuronx
+  device: "neuron"
+  neuron_tp_degree: 32       # Neuron tensor-parallel degree per node
+
+# ---------------------------------------------------------------------------
+# Networking – EFA / NCCL
+# ---------------------------------------------------------------------------
+networking:
+  backend: "nccl"
+  nccl_socket_ifname: "^lo,docker"   # Exclude loopback and Docker interfaces
+  nccl_debug: "WARN"                 # "INFO" for verbose NCCL logs
+  gloo_socket_ifname: "eth0"
+  # Enable EFA (Elastic Fabric Adapter) for intra-cluster RDMA
+  efa_enabled: true
+  nccl_tree_threshold: 0             # Force NCCL ring algorithm
+  fis_plugin_enabled: true           # AWS FIS chaos injection (optional)
+
+# ---------------------------------------------------------------------------
+# Serving
+# ---------------------------------------------------------------------------
+serving:
+  host: "0.0.0.0"
+  port: 8000
+  log_level: "info"
+  uvicorn_log_level: "warning"
+  max_log_len: 512
+
+# ---------------------------------------------------------------------------
+# Auto-scaling (optional – integrate with AWS Application Auto Scaling)
+# ---------------------------------------------------------------------------
+autoscaling:
+  enabled: false
+  min_replicas: 1
+  max_replicas: 4
+  target_tps_per_replica: 500
+
+# ---------------------------------------------------------------------------
+# Sampling defaults
+# ---------------------------------------------------------------------------
+sampling:
+  temperature: 0.7
+  top_p: 0.95
+  top_k: 50
+  max_tokens: 1024
+  stop: []
+
+# ---------------------------------------------------------------------------
+# Observability
+# ---------------------------------------------------------------------------
+metrics:
+  prometheus_port: 9090
+  cloudwatch_enabled: true
+  cloudwatch_namespace: "LLMInference"
+  collect_interval_seconds: 10
