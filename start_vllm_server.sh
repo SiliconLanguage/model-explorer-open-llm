@@ -2,6 +2,13 @@
 
 set -euo pipefail
 
+# Auto-activate the project venv when vllm is not already in PATH
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if ! command -v vllm &>/dev/null && [[ -f "${SCRIPT_DIR}/.venv/bin/activate" ]]; then
+    # shellcheck disable=SC1091
+    source "${SCRIPT_DIR}/.venv/bin/activate"
+fi
+
 CONFIG_PATH="configs/local_vllm_config.yaml"
 EXTRA_ARGS=()
 CLI_MODEL_NAME=""
@@ -96,7 +103,7 @@ if [[ ! -f "$CONFIG_PATH" ]]; then
     exit 1
 fi
 
-eval "$(python - "$CONFIG_PATH" <<'PY'
+eval "$(python3 - "$CONFIG_PATH" <<'PY'
 import shlex
 import sys
 

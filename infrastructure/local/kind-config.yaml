@@ -1,0 +1,50 @@
+# ---------------------------------------------------------------------------
+# infrastructure/local/kind-config.yaml
+#
+# Kind cluster definition for local control-plane simulation.
+# Target runtime: WSL2 + Docker Engine.
+# Topology: 1 control-plane node, 1 worker node.
+#
+# Usage:
+#   kind create cluster --config infrastructure/local/kind-config.yaml
+#
+# The extraPortMappings on the control-plane node expose Grafana (30300)
+# and Prometheus (30900) NodePort services on the WSL2 host, so they are
+# accessible at http://localhost:30300 and http://localhost:30900 from your
+# Windows browser.
+# ---------------------------------------------------------------------------
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: llm-local
+
+networking:
+  podSubnet:     "10.244.0.0/16"
+  serviceSubnet: "10.96.0.0/12"
+  # IPv4-only – simplifies WSL2/Docker bridge routing
+  ipFamily: ipv4
+
+nodes:
+  # ------------------------------------------------------------------
+  # Control-plane node
+  # ------------------------------------------------------------------
+  - role: control-plane
+    extraPortMappings:
+      # Grafana dashboard
+      - containerPort: 30300
+        hostPort:      30300
+        listenAddress: "0.0.0.0"
+        protocol:      TCP
+      # Prometheus UI / API (used by verify_control_plane.sh)
+      - containerPort: 30900
+        hostPort:      30900
+        listenAddress: "0.0.0.0"
+        protocol:      TCP
+
+  # ------------------------------------------------------------------
+  # Worker node
+  # The label "serving-class=realtime" is applied by setup_local_env.sh
+  # after cluster creation to mirror the EKS node-pool design described
+  # in docs/engineering-design-document.md.
+  # ------------------------------------------------------------------
+  - role: worker
