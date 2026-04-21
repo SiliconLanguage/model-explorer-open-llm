@@ -20,6 +20,7 @@ A hybrid testbed for evaluating top open-source LLMs (such as GPT-OSS-20B and Ll
 model-explorer-open-llm/
 ├── README.md
 ├── requirements.txt
+├── start_vllm_server.sh              # Config-driven vLLM server launcher
 ├── configs/
 │   ├── local_vllm_config.yaml        # 12 GB VRAM local inference settings
 │   └── aws_distributed_config.yaml   # Multi-node AWS deployment settings
@@ -49,21 +50,54 @@ model-explorer-open-llm/
 | Terraform | ≥ 1.6 (AWS deployments) |
 | AWS CLI | ≥ 2.x (AWS deployments) |
 
-### Local Execution (Consumer GPU, ≥ 12 GB VRAM)
+## Local Execution (Consumer GPU, 12 GB VRAM Budget)
+
+Due to memory constraints, the `gpt-oss-20b` model (~13.7 GiB footprint) is reserved for the AWS cloud pipeline. For local development, testing FP8 KV-caching, and validating metrics on consumer hardware, this testbed defaults to `Qwen/Qwen2.5-3B-Instruct`.
 
 ```bash
-# 1. Create and activate a virtual environment
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+# 1. Create and activate a clean virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
 
-# 2. Install dependencies
-pip install -r requirements.txt
+# 2. Install base dependencies
+pip install -r requirements-local.txt
 
-# 3. Run the capacity benchmarking script with the local config
+# 3. Install the custom vLLM build with MXFP4 / native Triton kernels
+uv pip install --pre vllm==0.10.1+gptoss \
+    --extra-index-url [https://wheels.vllm.ai/gpt-oss/](https://wheels.vllm.ai/gpt-oss/) \
+    --extra-index-url [https://download.pytorch.org/whl/nightly/cu128](https://download.pytorch.org/whl/nightly/cu128) \
+    --index-strategy unsafe-best-match
+
+# 4. Launch the local API server (Terminal 1)
+./start_vllm_server.sh --config configs/local_vllm_config.yaml
+
+# 5. Execute the capacity benchmark (Terminal 2)
 python src/capacity_tester.py --config configs/local_vllm_config.yaml
 ```
 
 The local config (`configs/local_vllm_config.yaml`) enables FP8 KV-caching and MXFP4 weight quantization so that models fit within a 12 GB VRAM budget.
+
+### API Server Startup
+
+The `start_vllm_server.sh` script simplifies server deployment by reading configuration from YAML files:
+
+```bash
+# Start with default local config
+./start_vllm_server.sh
+
+# Use specific config file
+./start_vllm_server.sh --config configs/local_vllm_config.yaml
+
+# Override specific parameters
+./start_vllm_server.sh --config configs/local_vllm_config.yaml \
+    --gpu-memory-utilization 0.75 \
+    --port 8001
+
+# See all options
+./start_vllm_server.sh --help
+```
+
+The script automatically loads model name, quantization settings, memory limits, and serving parameters from the config file, with support for command-line overrides.
 
 ### Cloud Execution (AWS TRN1 / INF2)
 
@@ -113,6 +147,7 @@ python src/capacity_tester.py --config configs/aws_distributed_config.yaml
 
 | Module | Description |
 |---|---|
+| `start_vllm_server.sh` | Config-driven vLLM server launcher with YAML parameter loading and CLI overrides |
 | `src/capacity_tester.py` | Sends configurable prompt loads to a vLLM server and reports TPS and TTFT statistics |
 | `src/memory_manager.py` | Monitors and enforces VRAM budgets; exposes helpers for process-level GPU memory isolation |
 | `kernels/custom_attention.py` | Triton-based attention kernel stubs for zero-copy, lock-free experimentation |

@@ -158,12 +158,21 @@ async def _send_streaming_request(
 ) -> RequestResult:
     """Send a single streaming chat-completion request and record timing."""
     url = f"{base_url.rstrip('/')}/v1/chat/completions"
+    # payload = {
+    #     "model": model_name,
+    #     "messages": [{"role": "user", "content": prompt}],
+    #     "max_tokens": max_tokens,
+    #     "temperature": temperature,
+    #     "stream": True,
+    # }
+
     payload = {
         "model": model_name,
         "messages": [{"role": "user", "content": prompt}],
         "max_tokens": max_tokens,
         "temperature": temperature,
         "stream": True,
+        "stream_options": {"include_usage": True}  # Enforces token counting on the stream
     }
 
     t_start = time.perf_counter()
@@ -190,9 +199,10 @@ async def _send_streaming_request(
                 except json.JSONDecodeError:
                     continue
 
-                # Record TTFT on first content chunk
-                if ttft is None:
-                    delta = chunk.get("choices", [{}])[0].get("delta", {})
+                # Record TTFT on first content chunk.
+                choices = chunk.get("choices", [])
+                if ttft is None and choices:
+                    delta = choices[0].get("delta", {})
                     if delta.get("content"):
                         ttft = time.perf_counter() - t_start
 
@@ -383,14 +393,26 @@ def main(argv: list[str] | None = None) -> int:
     if args.config:
         config = _load_config(args.config)
 
+    model_cfg = config.get("model", {})
+    config_model_name: str | None = None
+    if isinstance(model_cfg, dict):
+        # Support both config schemas used in this repo:
+        # - local_vllm_config.yaml: model.model
+        # - aws_distributed_config.yaml: model.name
+        config_model_name = model_cfg.get("name") or model_cfg.get("model")
+    elif isinstance(model_cfg, str):
+        config_model_name = model_cfg
+
     model_name: str = (
         args.model
-        or config.get("model", {}).get("name")
+        or config_model_name
         or "meta-llama/Llama-3.2-3B-Instruct"
     )
+    quantization: str = config.get("quantization", {}).get("method", "auto")
     max_tokens: int = (
         args.max_tokens
-        or config.get("sampling", {}).get("max_tokens", 256)
+        if args.max_tokens is not None
+        else config.get("sampling", {}).get("max_tokens", 256)
     )
     temperature: float = (
         args.temperature
@@ -400,6 +422,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"\n  Model      : {model_name}")
     print(f"  Endpoint   : {args.base_url}")
+    print(f"  Quant      : {quantization}")
     print(f"  Requests   : {args.num_requests}  (concurrency={args.concurrency})")
     print(f"  Max tokens : {max_tokens}")
     print(f"  Temperature: {temperature}\n")

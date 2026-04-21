@@ -1,0 +1,82 @@
+(.venv) model-explorer-open-llm λ python src/capacity_tester.py --config configs/local_vllm_config.yaml
+
+  Model      : meta-llama/Llama-3.2-3B-Instruct
+  Endpoint   : http://127.0.0.1:8000
+  Quant      : fp8
+  Requests   : 50  (concurrency=8)
+  Max tokens : 512
+  Temperature: 0.7
+
+  req    3 | ttft=1405.2 ms | e2e= 7911.1 ms | OK
+  req    2 | ttft=1418.3 ms | e2e= 9947.5 ms | OK
+  req    4 | ttft=1394.3 ms | e2e=10486.6 ms | OK
+  req    1 | ttft=1423.6 ms | e2e=10658.0 ms | OK
+  req    0 | ttft=1435.8 ms | e2e=10670.3 ms | OK
+  req    7 | ttft=1349.1 ms | e2e=10619.4 ms | OK
+  req    5 | ttft=1374.7 ms | e2e=10644.4 ms | OK
+  req    6 | ttft=1361.0 ms | e2e=10630.6 ms | OK
+  req    8 | ttft=  71.9 ms | e2e= 5563.9 ms | OK
+  req   13 | ttft= 131.8 ms | e2e= 7468.0 ms | OK
+  req   15 | ttft=  95.0 ms | e2e= 7579.8 ms | OK
+  req    9 | ttft=  79.5 ms | e2e= 8713.9 ms | OK
+  req   10 | ttft=  91.7 ms | e2e= 8726.9 ms | OK
+  req   12 | ttft= 152.9 ms | e2e= 8768.8 ms | OK
+  req   11 | ttft= 172.2 ms | e2e= 8787.9 ms | OK
+  req   14 | ttft= 114.0 ms | e2e= 8769.2 ms | OK
+  req   16 | ttft=  83.0 ms | e2e= 8708.1 ms | OK
+  req   18 | ttft=  73.9 ms | e2e= 6239.6 ms | OK
+  req   23 | ttft=  91.1 ms | e2e= 5774.7 ms | OK
+  req   19 | ttft=  80.5 ms | e2e= 8091.9 ms | OK
+  req   17 | ttft=  83.2 ms | e2e= 8799.6 ms | OK
+  req   20 | ttft=  94.5 ms | e2e= 8735.5 ms | OK
+  req   21 | ttft= 132.6 ms | e2e= 8757.3 ms | OK
+  req   22 | ttft= 113.2 ms | e2e= 8737.6 ms | OK
+  req   24 | ttft=  91.5 ms | e2e= 8868.9 ms | OK
+  req   25 | ttft=  89.2 ms | e2e= 8802.3 ms | OK
+  req   28 | ttft=  81.2 ms | e2e= 6513.8 ms | OK
+  req   26 | ttft= 124.7 ms | e2e= 8814.8 ms | OK
+  req   27 | ttft=  72.6 ms | e2e= 8324.7 ms | OK
+  req   29 | ttft=  81.1 ms | e2e= 8578.7 ms | OK
+  req   31 | ttft=  84.6 ms | e2e= 8829.6 ms | OK
+  req   30 | ttft= 103.6 ms | e2e= 8869.3 ms | OK
+  req   32 | ttft=  77.5 ms | e2e= 8850.3 ms | OK
+  req   33 | ttft=  77.1 ms | e2e= 7619.7 ms | OK
+  req   34 | ttft=  85.2 ms | e2e= 8753.1 ms | OK
+  req   35 | ttft=  94.5 ms | e2e= 8816.5 ms | OK
+  req   38 | ttft= 130.4 ms | e2e= 5924.3 ms | OK
+  req   36 | ttft=  71.7 ms | e2e= 8818.0 ms | OK
+  req   37 | ttft=  83.4 ms | e2e= 8904.8 ms | OK
+  req   39 | ttft= 108.9 ms | e2e= 8898.7 ms | OK
+  req   40 | ttft=  93.3 ms | e2e= 8317.8 ms | OK
+  req   43 | ttft=  84.9 ms | e2e= 6460.3 ms | OK
+  req   41 | ttft=  69.8 ms | e2e= 8824.5 ms | OK
+  req   42 | ttft=  78.2 ms | e2e= 8841.8 ms | OK
+  req   44 | ttft=  83.4 ms | e2e= 8807.7 ms | OK
+  req   45 | ttft=  73.6 ms | e2e= 8703.8 ms | OK
+  req   46 | ttft=  79.3 ms | e2e= 8714.3 ms | OK
+  req   47 | ttft=  84.2 ms | e2e= 8687.1 ms | OK
+  req   48 | ttft=  74.2 ms | e2e= 6757.4 ms | OK
+  req   49 | ttft=  93.1 ms | e2e= 6817.5 ms | OK
+================================================================
+  LLM Capacity Benchmark Results
+================================================================
+  Total requests      : 50
+  Successful          : 50
+  Failed              : 0
+  Wall-clock time     : 56.33 s
+  Throughput (req/s)  : 0.89
+  Throughput (tok/s)  : 424.1
+  Prompt tokens total : 2480
+  Completion tok total: 23890
+================================================================
+  TTFT latency
+    p50  : 91.1 ms
+    p95  : 1405.2 ms
+    p99  : 1423.6 ms
+================================================================
+  End-to-end latency
+    p50  : 8753.1 ms
+    p95  : 10630.6 ms
+    p99  : 10658.0 ms
+================================================================
+(.venv) model-explorer-open-llm λ 

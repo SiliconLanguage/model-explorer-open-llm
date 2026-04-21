@@ -8,6 +8,8 @@
 # ---------------------------------------------------------------------------
 model:
   name: "meta-llama/Llama-3.2-3B-Instruct"   # Change to any supported HF model
+  # model: "openai/gpt-oss-20b"
+  # model: "Qwen/Qwen2.5-3B-Instruct"
   revision: "main"
   trust_remote_code: false
   tokenizer: null                              # null → use model's own tokenizer
@@ -16,7 +18,7 @@ model:
 # Quantisation – MXFP4 weight quantisation to reduce model footprint
 # ---------------------------------------------------------------------------
 quantization:
-  method: "fp8"              # vLLM built-in FP8 weight quantisation
+  method: "fp8"              # vLLM built-in FP8 weight quantisation "Qwen/Qwen2.5-3B-Instruct"
   # For MXFP4 (MX-format) you need a compatible Triton / cutlass backend;
   # set method to "mxfp4" once your vLLM build supports it.
   # method: "mxfp4"
@@ -34,7 +36,8 @@ kv_cache:
 # ---------------------------------------------------------------------------
 engine:
   max_model_len: 4096         # Maximum sequence length (prompt + completion)
-  gpu_memory_utilization: 0.90  # Fraction of VRAM to allocate to vLLM
+  # gpu_memory_utilization: 0.90  # Fraction of VRAM to allocate to vLLM
+  gpu_memory_utilization: 0.85  # Fraction of VRAM to allocate to vLLM
   tensor_parallel_size: 1     # Single GPU
   pipeline_parallel_size: 1
   max_num_seqs: 32            # Maximum concurrent sequences
